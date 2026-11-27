@@ -827,3 +827,147 @@ h2 { letter-spacing: -.02em; }
 .obra__foot--plain span { display: inline-flex; align-items: center; gap: 6px; color: var(--steel-dark); font-weight: 600; }
 .obra__foot--plain .ic { color: var(--red); }
 .maps-link { color: var(--ice); font-weight: 700; white-space: nowrap; margin-left: 4px; } .maps-link:hover { color: #fff; text-decoration: underline; }
+
+/* =====================================================
+   Celular: letras e botões mais compactos
+   ===================================================== */
+@media (max-width: 560px) {
+  html { font-size: 15px; }
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .container { padding: 0 16px; }
+
+  /* Cabeçalho */
+  .header__inner { height: 60px; gap: 10px; }
+  .logo__top { font-size: 1.4rem; }
+  .logo__sub { font-size: .52rem; gap: 4px; }
+  .logo__flakes svg { width: 10px; height: 10px; }
+  .menu-btn, .search-btn { width: 40px; height: 40px; border-radius: 10px; }
+  .menu-btn .ic, .search-btn .ic { width: 19px; height: 19px; }
+  .catbar { top: 60px; }
+  .nav a { padding: .7em .5em; font-size: .9rem; }
+
+  /* Botões */
+  .btn { padding: .68em 1.05em; font-size: .85rem; border-radius: 10px; }
+  .btn--lg { padding: .8em 1.15em; font-size: .9rem; }
+  .btn .ic { width: 1em; height: 1em; }
+
+  /* Topo */
+  .hero__inner { padding-top: 22px; padding-bottom: 30px; gap: 22px; }
+  .hero .eyebrow { font-size: .62rem; letter-spacing: .12em; margin-bottom: .6em; }
+  .hero h1 { font-size: 1.55rem; line-height: 1.15; margin-bottom: .5em; }
+  .hero__lead { font-size: .88rem; line-height: 1.55; }
+  .hero-search { margin: 16px 0 12px; padding: 4px 4px 4px 12px; border-radius: 12px; gap: 8px; }
+  .hero-search .ic { width: 17px; height: 17px; }
+  .hero-search input { font-size: .88rem; padding: .55em 0; }
+  .hero-search button { padding: .62em .95em; font-size: .82rem; border-radius: 9px; }
+  .hero-chips { gap: 6px; margin: 0 -16px 18px; padding: 0 16px; }
+  .hero-chips a { font-size: .72rem; padding: .4em .8em; }
+  .hero__ctas { gap: 8px; }
+  .hero__visual { min-height: 180px; }
+  .hv--main { width: min(52%, 220px); }
+  .hv--side { width: min(28%, 120px); }
+
+  /* Seções */
+  .section { padding: 46px 0; }
+  .section__head { margin-bottom: 22px; }
+  h2 { font-size: 1.35rem; }
+  .section__head p, .split p { font-size: .86rem; }
+  .eyebrow { font-size: .64rem; }
+  .benefit { padding: 12px 2px; gap: 12px; }
+  .benefit > .ic { width: 36px; height: 36px; padding: 8px; }
+  .benefit strong { font-size: .86rem; }
+  .benefit span { font-size: .76rem; }
+  .marquee { padding: 10px 0; }
+  .marquee span { font-size: .66rem; }
+  .marquee__track { gap: 18px; }
+
+  /* Categorias e vitrine */
+  .cats .cat { flex-basis: 40vw; padding: 14px 8px 12px; }
+  .cat__img { height: 80px; margin-bottom: 10px; }
+  .cat h3 { font-size: .82rem; }
+  .cat span { font-size: .72rem; }
+  .catbar__search { padding: 8px 16px 0; }
+  .search input { font-size: .86rem; padding: .55em 0; }
+  .catnav__inner { padding: 8px 16px; gap: 6px; }
+  .catnav a { font-size: .74rem; padding: .42em .85em; }
+  .catsec { padding-top: 26px; scroll-margin-top: 118px; }
+  .catsec__head { padding: 0 16px 10px; margin-bottom: 12px; }
+  .catsec__head::after { left: 16px; }
+  .catsec__head h3 { font-size: 1.1rem; }
+  .link-wpp { font-size: .76rem; }
+  .catsec .grid { gap: 10px; padding: 4px 16px 12px; scroll-padding: 0 16px; }
+  .catsec .card { flex-basis: min(56vw, 220px); }
+  .card__media { height: 130px; margin: 6px 6px 0; border-radius: 12px; }
+  .card__body { padding: 10px 12px 12px; }
+  .card h3 { font-size: .82rem; margin-bottom: 6px; }
+  .card__chips { gap: 4px; margin-bottom: 10px; }
+  .card__chips span { font-size: .64rem; }
+  .card__more { font-size: .72rem; }
+  .add { height: 36px; min-width: 36px; border-radius: 10px; font-size: .8rem; }
+  .add .ic { width: 16px; height: 16px; }
+  .tag { font-size: .58rem; top: 8px; left: 8px; }
+  .card--empty .card__body p { font-size: .76rem; }
+
+  /* Assistência, números, obras */
+  .split { gap: 28px; }
+  .tech-card { min-height: 150px; padding: 16px 14px; border-radius: 14px; }
+  .tech-card__ic { width: 30px; height: 30px; }
+  .tech-card__big { font-size: 1.9rem; }
+  .tech-card span:last-child { font-size: .76rem; }
+  .tech-card--steel { margin-top: 28px; }
+  .checklist { gap: 8px; margin-bottom: 20px; }
+  .checklist li { font-size: .86rem; }
+  .checklist .ic { width: 20px; height: 20px; }
+  .stats { padding: 44px 0; }
+  .stats__wrap { gap: 28px; }
+  .anniv__seal { width: 100px; height: 100px; }
+  .anniv__n { font-size: 2.3rem; }
+  .anniv__t { font-size: .62rem; }
+  .anniv h2 { font-size: 1.25rem; }
+  .anniv p { font-size: .84rem; }
+  .stats__grid { padding-top: 24px; gap: 20px; }
+  .stats__n { font-size: 1.65rem; }
+  .stats__grid span:last-child { font-size: .74rem; }
+  .obras { gap: 12px; }
+  .obra { padding: 18px 16px 16px; }
+  .obra h3 { font-size: .95rem; }
+  .obra p, .obra__foot { font-size: .78rem; }
+  .obras__cta { margin-top: 24px; gap: 12px; }
+  .obras__cta p { font-size: .86rem; }
+  .band__inner { padding-top: 32px; padding-bottom: 32px; gap: 16px; }
+  .band h2 { font-size: 1.2rem; }
+  .band p { font-size: .84rem; }
+
+  /* Formulário, perguntas e rodapé */
+  .form { padding: 20px 16px; gap: 12px; border-radius: 16px; }
+  .form h3 { font-size: 1.1rem; }
+  .form label { font-size: .76rem; }
+  .form input, .form select, .form textarea { font-size: 16px; padding: .6em .75em; }
+  .faq { gap: 8px; }
+  .faq summary { font-size: .86rem; padding: 14px 16px; }
+  .faq details p { font-size: .82rem; padding: 0 16px 14px; }
+  .footer { font-size: .82rem; }
+  .footer__grid { padding-top: 40px; padding-bottom: 32px; gap: 24px; }
+  .footer h4 { font-size: .72rem; margin-bottom: 10px; }
+  .social a { width: 36px; height: 36px; }
+  .footer__bottom { font-size: .7rem; padding-bottom: 14px; }
+
+  /* Barra de abas, painéis e avisos */
+  .tabbar { padding: 4px 4px calc(4px + env(safe-area-inset-bottom)); }
+  .tabbar a { font-size: .6rem; padding: 5px 0 3px; }
+  .tabbar a svg { width: 21px; height: 21px; }
+  .tabbar__main { width: 50px; height: 50px; margin-top: -20px; border-radius: 15px; border-width: 3px; }
+  .tabbar__main svg { width: 21px; height: 21px; }
+  .tabbar__badge { min-width: 19px; height: 19px; font-size: .64rem; top: -7px; right: -7px; }
+  .toast { top: calc(68px + env(safe-area-inset-top)); font-size: .8rem; padding: 10px 16px; }
+  .sheet__media { height: 200px; }
+  .sheet__info h3 { font-size: 1.08rem; }
+  .specs--lg { font-size: .8rem; }
+  .sheet__perks { font-size: .72rem; }
+  .drawer__head h3 { font-size: 1.1rem; }
+  .qitem strong { font-size: .8rem; }
+  .drawer__note { font-size: .74rem; }
+}
+@media (max-width: 560px) {
+  .cats { margin: 0 -16px; padding: 4px 16px 10px; }
+}
