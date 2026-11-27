@@ -826,3 +826,4 @@ h2 { letter-spacing: -.02em; }
 .obra__foot--plain { margin-top: auto; padding-top: 14px; border-top: 1px dashed var(--line); }
 .obra__foot--plain span { display: inline-flex; align-items: center; gap: 6px; color: var(--steel-dark); font-weight: 600; }
 .obra__foot--plain .ic { color: var(--red); }
+.maps-link { color: var(--ice); font-weight: 700; white-space: nowrap; margin-left: 4px; } .maps-link:hover { color: #fff; text-decoration: underline; }

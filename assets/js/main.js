@@ -26,7 +26,7 @@
     { title: 'Supermercado Atalaia', city: '', description: '', scope: [], progress: 0, status: 'andamento', conclusion: '' },
     { title: 'Supermercado Forte da Barra', city: '', description: '', scope: [], progress: 0, status: 'andamento', conclusion: '' }
   ];
-  var DEFAULT_SETTINGS = { endereco: 'Rua Doutor Antônio Nogueira Ribeiro, 186' };
+  var DEFAULT_SETTINGS = { endereco: 'Rua Doutor Antônio Nogueira Ribeiro, 186 — Área Industrial, Itanhaém/SP' };
 
   var CATS = DEFAULT_CATS.slice();
   var PRODUCTS = [];
@@ -131,6 +131,8 @@
       if (v === undefined || v === null || v === '') { if (el.hasAttribute('data-fallback')) el.textContent = el.getAttribute('data-fallback'); return; }
       el.textContent = String(v);
     });
+    var addr = s.endereco || DEFAULT_SETTINGS.endereco;
+    $all('[data-maps]').forEach(function (a) { a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(addr.replace(/\s—\s/g, ', ')); });
     if (s.email) $all('[data-email]').forEach(function (a) { a.href = 'mailto:' + String(s.email).trim(); });
     var tel = digits(s.telefone || s.whatsapp);
     if (tel.length >= 10) $all('[data-tel]').forEach(function (a) { a.href = 'tel:+' + (tel.length <= 11 ? '55' + tel : tel); });
