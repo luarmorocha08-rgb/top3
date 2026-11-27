@@ -11,10 +11,23 @@ Aparência de aplicativo: no celular há uma barra de abas fixa (Início, Produt
 
 A lista "Meu orçamento" guarda os produtos escolhidos e envia tudo de uma vez pelo WhatsApp. A empresa não faz entregas: todos os textos indicam retirada na fábrica.
 
-## Personalizar
-- **WhatsApp:** `CONFIG.whatsapp` no início de `assets/js/main.js` (formato `55DDDNUMERO`).
-- **Seções e produtos:** arrays `CATS` (seções da vitrine) e `PRODUCTS` em `assets/js/main.js`. Para criar uma seção nova, adicione uma entrada em `CATS` e produtos com o mesmo `cat`.
-- **Obras em andamento:** cartões na seção `#obras` do `index.html` — altere nome, cidade, escopo, `--p:75%` (barra de progresso) e previsão de entrega.
-- **Telefone, e-mail, endereço, CNPJ, redes sociais:** em `index.html`.
-- **Cores:** variáveis no topo de `assets/css/style.css`.
-- As imagens dos produtos são ilustrações em SVG; troque por fotos reais quando disponíveis.
+## Painel de administração
+
+O conteúdo do site (produtos com foto, seções, obras e configurações) é editado em **/admin**, sem mexer no código.
+
+- **Banco de dados e fotos:** Supabase (projeto `top3`). A conexão pública fica em `assets/js/config.js`; a chave ali é pública por natureza e quem protege os dados são as regras de acesso do banco: qualquer visitante só lê, e só e-mails cadastrados na tabela `admins` podem alterar.
+- **Primeiro acesso:** em /admin, clique em "Primeiro acesso? Criar senha", use o e-mail de administrador e confirme pelo link enviado por e-mail.
+- **Novo administrador:** inclua o e-mail na tabela `admins` pelo painel do Supabase.
+- **Produtos:** foto (é reduzida automaticamente antes do envio), nome, seção, etiqueta, descrição, especificações, ordem e visibilidade.
+- **Seções:** nome, descrição, ordem e a ilustração usada enquanto um produto não tem foto.
+- **Obras:** nome, cidade, situação, andamento (%), itens instalados e previsão.
+- **Configurações:** WhatsApp, telefone, e-mail, endereço da fábrica, horário, CNPJ, redes sociais e os números da empresa.
+
+O site guarda uma cópia local do conteúdo no navegador do visitante para abrir instantâneo; se o banco estiver fora do ar, mostra as seções padrão.
+
+## Arquivos
+- `index.html`, `assets/css/style.css`, `assets/js/main.js` — site
+- `admin.html`, `assets/css/admin.css`, `assets/js/admin.js` — painel
+- `assets/js/draw.js` — ilustrações das seções (usadas no site e no painel)
+- `assets/vendor/` — biblioteca do Supabase (cópia local, versão 2.45.4)
+- `vercel.json` — endereço limpo `/admin` e cabeçalhos
