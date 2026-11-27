@@ -19,6 +19,15 @@
     { id: 'pecas', name: 'Peças de Reposição', illustration: 'compressor', description: 'Compressores, micromotores, controladores e peças originais em estoque.' }
   ];
 
+  // Obras e endereço padrão (mesmos dados do painel; usados se o banco não responder)
+  var DEFAULT_OBRAS = [
+    { title: 'Rede Kril', city: '', description: '', scope: [], progress: 0, status: 'andamento', conclusion: '' },
+    { title: 'Supermercado Gomes', city: 'RJ', description: '', scope: [], progress: 0, status: 'andamento', conclusion: '' },
+    { title: 'Supermercado Atalaia', city: '', description: '', scope: [], progress: 0, status: 'andamento', conclusion: '' },
+    { title: 'Supermercado Forte da Barra', city: '', description: '', scope: [], progress: 0, status: 'andamento', conclusion: '' }
+  ];
+  var DEFAULT_SETTINGS = { endereco: 'Rua Doutor Antônio Nogueira Ribeiro, 186' };
+
   var CATS = DEFAULT_CATS.slice();
   var PRODUCTS = [];
   var OBRAS = [];
@@ -109,7 +118,7 @@
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) { /* sem armazenamento */ }
       applyData(d);
     }).catch(function () {
-      if (!cached) applyData({ cats: DEFAULT_CATS, products: [], obras: [], settings: {} });
+      if (!cached) applyData({ cats: DEFAULT_CATS, products: [], obras: DEFAULT_OBRAS, settings: DEFAULT_SETTINGS });
     });
   }
 
@@ -293,8 +302,9 @@
         '<h3>' + esc(o.title) + '</h3>' +
         (o.description ? '<p>' + esc(o.description) + '</p>' : '') +
         (o.scope.length ? '<ul class="obra__scope">' + o.scope.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : '') +
-        '<div class="progress" style="--p:' + o.progress + '%"><span></span></div>' +
-        '<div class="obra__foot"><b>' + o.progress + '% concluído</b>' + (o.conclusion ? '<span>Conclusão: ' + esc(o.conclusion) + '</span>' : '') + '</div>' +
+        (o.progress > 0
+          ? '<div class="progress" style="--p:' + o.progress + '%"><span></span></div><div class="obra__foot"><b>' + o.progress + '% concluído</b>' + (o.conclusion ? '<span>Conclusão: ' + esc(o.conclusion) + '</span>' : '') + '</div>'
+          : '<div class="obra__foot obra__foot--plain"><span><svg class="ic"><use href="#i-build"/></svg> Instalação em execução pela TOP III</span>' + (o.conclusion ? '<span>Conclusão: ' + esc(o.conclusion) + '</span>' : '') + '</div>') +
       '</article>';
     }).join('');
   }
