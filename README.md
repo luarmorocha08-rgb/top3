@@ -15,19 +15,32 @@ A lista "Meu orçamento" guarda os produtos escolhidos e envia tudo de uma vez p
 
 O conteúdo do site (produtos com foto, seções, obras e configurações) é editado em **/admin**, sem mexer no código.
 
-- **Banco de dados e fotos:** Supabase (projeto `top3`). A conexão pública fica em `assets/js/config.js`; a chave ali é pública por natureza e quem protege os dados são as regras de acesso do banco: qualquer visitante só lê, e só e-mails cadastrados na tabela `admins` podem alterar.
-- **Primeiro acesso:** em /admin, clique em "Primeiro acesso? Criar senha", use o e-mail de administrador e confirme pelo link enviado por e-mail.
-- **Novo administrador:** inclua o e-mail na tabela `admins` pelo painel do Supabase.
-- **Produtos:** foto (é reduzida automaticamente antes do envio), nome, seção, etiqueta, descrição, especificações, ordem e visibilidade.
-- **Seções:** nome, descrição, ordem e a ilustração usada enquanto um produto não tem foto.
-- **Obras:** nome, cidade, situação, andamento (%), itens instalados e previsão.
-- **Configurações:** WhatsApp, telefone, e-mail, endereço da fábrica, horário, CNPJ, redes sociais e os números da empresa.
+### Backend: Neon (projeto `top3-site`, região us-east-1)
+- **Banco de dados:** Postgres no Neon. O site e o painel acessam pela **Data API** (`dataApiUrl` em `assets/js/config.js`).
+  - Visitantes leem sem login (papel `anonymous`, só leitura).
+  - Só administradores gravam: regras RLS chamam `private.is_admin()`, que exige e-mail **confirmado** listado na tabela `admins`.
+- **Login do painel:** Neon Auth (e-mail + senha, confirmação por **código de 6 dígitos** enviado por e-mail; "Esqueci a senha" também por código).
+- **Fotos:** armazenamento do Neon (bucket público `produtos`). O envio passa pela função `fotos` (código em `neon/fotos/index.mjs`):
+  - confere o login perguntando à Data API se o usuário é admin;
+  - aceita só imagens de até 8 MB;
+  - as credenciais do armazenamento são injetadas pelo Neon e nunca vão ao navegador.
+- **Biblioteca do navegador:** `assets/vendor/neon-js-0.10.2.min.js` (pacote `@neon/neon-js`, licença Apache-2.0), usada só pelo painel.
 
-O site guarda uma cópia local do conteúdo no navegador do visitante para abrir instantâneo; se o banco estiver fora do ar, mostra as seções padrão.
+### Primeiro acesso
+Em /admin, clique em "Primeiro acesso? Criar senha", use o e-mail de administrador, escolha a senha e digite o código que chega por e-mail.
+
+### Novo administrador
+Inclua o e-mail na tabela `admins` (Neon → SQL Editor: `insert into admins (email) values ('email@exemplo.com');`). A pessoa cria a senha pelo "Primeiro acesso".
+
+### Atualizar a função de fotos
+Edite `neon/fotos/index.mjs` e publique com `neon functions deploy fotos --src neon/fotos/index.mjs --no-bundle` (variáveis: `DATA_API_URL`, `BUCKET`, `ALLOWED_ORIGINS`). Se o site mudar de endereço, inclua o novo em `ALLOWED_ORIGINS` e nos "trusted domains" do Neon Auth.
+
+O site guarda uma cópia local do conteúdo no navegador do visitante para abrir instantâneo; se o banco não responder, mostra as seções padrão.
 
 ## Arquivos
 - `index.html`, `assets/css/style.css`, `assets/js/main.js` — site
 - `admin.html`, `assets/css/admin.css`, `assets/js/admin.js` — painel
+- `assets/js/config.js` — endereços públicos do Neon
 - `assets/js/draw.js` — ilustrações das seções (usadas no site e no painel)
-- `assets/vendor/` — biblioteca do Supabase (cópia local, versão 2.45.4)
+- `neon/fotos/index.mjs` — função de envio de fotos (roda no Neon)
 - `vercel.json` — endereço limpo `/admin` e cabeçalhos

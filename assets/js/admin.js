@@ -4,7 +4,26 @@
 
   var CFG = window.TOP3_CONFIG || {};
   var D = window.TOP3_DRAW;
-  var sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  // Cliente Neon: login (Neon Auth) + consultas (Data API, mesma sintaxe .from().select()...)
+  var sb = window.NeonJS.createClient({ auth: { url: CFG.authUrl }, dataApi: { url: CFG.dataApiUrl } });
+  var auth = sb.auth;
+
+  // Fotos: enviadas para a função "fotos" no Neon, que confere se quem envia é o admin
+  function fotos(path, opts) {
+    return jwt().then(function (token) {
+      opts = opts || {};
+      opts.method = 'POST';
+      opts.headers = Object.assign({ authorization: 'Bearer ' + token }, opts.headers || {});
+      return fetch(CFG.fotosUrl + path, opts);
+    }).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (!r.ok) throw new Error(j.error || ('Falha no envio da foto (' + r.status + ').'));
+        return j;
+      });
+    });
+  }
+  function uploadFoto(blob) { return fotos('/upload', { headers: { 'content-type': blob.type }, body: blob }); }
+  function removeFoto(path) { if (!path) return Promise.resolve(); return fotos('/delete', { headers: { 'content-type': 'application/json' }, body: JSON.stringify({ path: path }) }).catch(function () {}); }
 
   var state = { cats: [], products: [], obras: [], settings: {} };
 
@@ -30,10 +49,9 @@
   function errMsg(e) {
     var m = (e && (e.message || e.error_description)) || String(e);
     if (/Invalid login credentials/i.test(m)) return 'E-mail ou senha incorretos.';
-    if (/Email not confirmed/i.test(m)) return 'Confirme o e-mail pelo link que enviamos antes de entrar.';
     if (/User already registered/i.test(m)) return 'Este e-mail já tem senha. Use "Entrar" ou "Esqueci a senha".';
     if (/Password should be/i.test(m)) return 'A senha precisa ter pelo menos 8 caracteres.';
-    if (/row-level security|permission denied/i.test(m)) return 'Sem permissão para alterar. Entre com o e-mail de administrador.';
+    if (/row-level security|permission denied|42501/i.test(m)) return 'Sem permissão para alterar. Entre com o e-mail de administrador.';
     if (/duplicate key/i.test(m)) return 'Já existe um item com esse identificador.';
     if (/Failed to fetch|NetworkError/i.test(m)) return 'Sem conexão com o servidor. Verifique a internet e tente de novo.';
     return m;
@@ -46,93 +64,149 @@
 
   // ===== Telas =====
   function show(view) {
-    ['bootView', 'authView', 'newPassView', 'deniedView', 'appView'].forEach(function (id) { $('#' + id).hidden = id !== view; });
+    ['bootView', 'authView', 'deniedView', 'appView'].forEach(function (id) { $('#' + id).hidden = id !== view; });
   }
 
-  // ===== Login =====
+  // ===== Login (Neon Auth: e-mail + senha, confirmação por código de 6 dígitos) =====
+  // Modos: login | signup | verify (código após cadastro/login) | reset (pedir código) | resetCode (código + nova senha)
   var mode = 'login';
+  var pending = { email: '', password: '' };
   function setMode(m) {
     mode = m;
-    var titles = { login: 'Entrar no painel', signup: 'Criar sua senha', reset: 'Recuperar senha' };
+    var titles = { login: 'Entrar no painel', signup: 'Criar sua senha', verify: 'Confirme seu e-mail', reset: 'Recuperar senha', resetCode: 'Criar nova senha' };
     var hints = {
       login: 'Use o e-mail cadastrado como administrador.',
-      signup: 'Primeiro acesso: use o e-mail de administrador e escolha uma senha com pelo menos 8 caracteres. Enviaremos um link de confirmação.',
-      reset: 'Informe o e-mail de administrador. Enviaremos um link para criar uma nova senha.'
+      signup: 'Primeiro acesso: use o e-mail de administrador e escolha uma senha com pelo menos 8 caracteres. Vamos enviar um código para confirmar o e-mail.',
+      verify: 'Digite o código de 6 dígitos que enviamos para ' + (pending.email || 'o seu e-mail') + '. Confira também a caixa de spam.',
+      reset: 'Informe o e-mail de administrador. Vamos enviar um código para criar uma nova senha.',
+      resetCode: 'Digite o código enviado para ' + (pending.email || 'o seu e-mail') + ' e escolha a nova senha.'
     };
+    var f = $('#loginForm');
     $('#authTitle').textContent = titles[m];
     $('#authHint').textContent = hints[m];
-    $('#passLabel').hidden = m === 'reset';
-    $('#authSubmit').textContent = m === 'login' ? 'Entrar' : m === 'signup' ? 'Criar senha' : 'Enviar link';
-    $('[name="password"]', $('#loginForm')).autocomplete = m === 'signup' ? 'new-password' : 'current-password';
-    $all('#loginForm [data-mode]').forEach(function (b) { b.hidden = b.getAttribute('data-mode') === m || (m !== 'login' && b.getAttribute('data-mode') !== 'login'); });
+    $('#emailLabel').hidden = m === 'verify' || m === 'resetCode';
+    $('#codeLabel').hidden = !(m === 'verify' || m === 'resetCode');
+    $('#passLabel').hidden = m === 'reset' || m === 'verify';
+    $('#passText').textContent = m === 'resetCode' ? 'Nova senha' : 'Senha';
+    f.password.autocomplete = (m === 'signup' || m === 'resetCode') ? 'new-password' : 'current-password';
+    $('#authSubmit').textContent = { login: 'Entrar', signup: 'Criar senha', verify: 'Confirmar', reset: 'Enviar código', resetCode: 'Salvar nova senha' }[m];
+    $all('#loginForm [data-mode]').forEach(function (b) {
+      var t = b.getAttribute('data-mode');
+      b.hidden = m === 'login' ? (t === 'login' || t === 'resend') : (t === 'resend' ? !(m === 'verify' || m === 'resetCode') : t !== 'login');
+    });
+    if (m === 'verify' || m === 'resetCode') { f.code.value = ''; setTimeout(function () { f.code.focus(); }, 50); }
     msg('', '');
   }
   function msg(text, kind) { var el = $('#authMsg'); el.textContent = text; el.className = 'auth__msg' + (kind ? ' is-' + kind : ''); }
-  $all('#loginForm [data-mode]').forEach(function (b) { b.addEventListener('click', function () { setMode(b.getAttribute('data-mode')); }); });
 
-  var redirectTo = location.origin + location.pathname;
-  $('#loginForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var f = e.target, email = f.email.value.trim().toLowerCase(), pass = f.password.value;
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg('Digite um e-mail válido.', 'error'); return; }
-    if (mode !== 'reset' && pass.length < 8) { msg('A senha precisa ter pelo menos 8 caracteres.', 'error'); return; }
-    var btn = $('#authSubmit');
-    busy(btn, true, 'Aguarde…');
-    var p = mode === 'login' ? sb.auth.signInWithPassword({ email: email, password: pass })
-      : mode === 'signup' ? sb.auth.signUp({ email: email, password: pass, options: { emailRedirectTo: redirectTo } })
-      : sb.auth.resetPasswordForEmail(email, { redirectTo: redirectTo });
-    p.then(function (res) {
-      busy(btn, false);
-      if (res.error) throw res.error;
-      if (mode === 'signup') {
-        if (res.data && res.data.session) return enter(res.data.session);
-        msg('Pronto! Abra o e-mail que enviamos para ' + email + ' e clique no link de confirmação. Depois volte aqui e entre.', 'ok');
-      } else if (mode === 'reset') {
-        msg('Se este e-mail for de administrador, você vai receber um link para criar uma nova senha.', 'ok');
-      } else {
-        enter(res.data.session);
-      }
-    }).catch(function (err) { busy(btn, false); msg(errMsg(err), 'error'); });
-  });
-
-  $('#newPassForm').addEventListener('submit', function (e) {
-    e.preventDefault();
-    var pass = e.target.password.value, out = $('#newPassMsg');
-    if (pass.length < 8) { out.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; out.className = 'auth__msg is-error'; return; }
-    var btn = $('button', e.target);
-    busy(btn, true);
-    sb.auth.updateUser({ password: pass }).then(function (res) {
-      busy(btn, false);
-      if (res.error) throw res.error;
-      history.replaceState(null, '', location.pathname);
-      sb.auth.getSession().then(function (r) { enter(r.data.session); });
-      toast('Senha atualizada.');
-    }).catch(function (err) { busy(btn, false); out.textContent = errMsg(err); out.className = 'auth__msg is-error'; });
-  });
-
-  $all('.js-logout').forEach(function (b) { b.addEventListener('click', function () { sb.auth.signOut().then(function () { setMode('login'); show('authView'); }); }); });
-
-  function enter(session) {
-    if (!session) { show('authView'); return; }
-    $('#userEmail').textContent = session.user && session.user.email || '';
-    sb.rpc('is_admin').then(function (res) {
-      if (res.error) throw res.error;
-      if (!res.data) { show('deniedView'); return; }
-      show('appView');
-      loadAll();
-    }).catch(function (err) { show('authView'); msg(errMsg(err), 'error'); });
+  function authErr(e) {
+    var code = String((e && (e.code || (e.error && e.error.code))) || '').toLowerCase();
+    var status = e && (e.status || (e.error && e.error.status));
+    var m = String((e && (e.message || (e.error && e.error.message))) || e || '');
+    if (/email.?not.?verified|verification.?required|verify.?your.?email/i.test(code + ' ' + m) || status === 403) return 'unverified';
+    if (/invalid_credentials|invalid.*(email|password)/i.test(code + ' ' + m)) return 'E-mail ou senha incorretos.';
+    if (/user_already_exists|already exists/i.test(code + ' ' + m)) return 'Este e-mail já tem senha. Use "Entrar" ou "Esqueci a senha".';
+    if (/invalid.?otp|otp.?expired|too.?many/i.test(code + ' ' + m)) return 'Código inválido ou vencido. Peça um novo código.';
+    if (/password.*(short|too)/i.test(code + ' ' + m)) return 'A senha precisa ter pelo menos 8 caracteres.';
+    return errMsg(e);
   }
 
-  var recovering = /type=recovery/.test(location.hash);
-  sb.auth.onAuthStateChange(function (event) {
-    if (event === 'PASSWORD_RECOVERY') { recovering = true; show('newPassView'); }
+  function sendCode(email, type) {
+    return auth.emailOtp.sendVerificationOtp({ email: email, type: type });
+  }
+
+  $all('#loginForm [data-mode]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var t = b.getAttribute('data-mode');
+      if (t === 'resend') {
+        sendCode(pending.email, mode === 'resetCode' ? 'forget-password' : 'email-verification')
+          .then(function () { msg('Enviamos um novo código.', 'ok'); })
+          .catch(function (e) { msg(authErr(e), 'error'); });
+        return;
+      }
+      setMode(t);
+    });
   });
 
-  sb.auth.getSession().then(function (r) {
-    if (recovering) { show('newPassView'); return; }
-    if (r.data.session) enter(r.data.session);
-    else { setMode('login'); show('authView'); }
-  }).catch(function () { setMode('login'); show('authView'); });
+  function signInAndEnter(email, password) {
+    return auth.signIn.email({ email: email, password: password }).then(function () { return currentSession(); }).then(enter);
+  }
+
+  $('#loginForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target, email = (mode === 'verify' || mode === 'resetCode') ? pending.email : f.email.value.trim().toLowerCase();
+    var pass = f.password.value, code = f.code.value.trim();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { msg('Digite um e-mail válido.', 'error'); return; }
+    if ((mode === 'login' || mode === 'signup' || mode === 'resetCode') && pass.length < 8) { msg('A senha precisa ter pelo menos 8 caracteres.', 'error'); return; }
+    if ((mode === 'verify' || mode === 'resetCode') && !/^\d{6}$/.test(code)) { msg('Digite o código de 6 dígitos.', 'error'); return; }
+    var btn = $('#authSubmit');
+    busy(btn, true, 'Aguarde…');
+    var done = function () { busy(btn, false); };
+    var p;
+    if (mode === 'login') {
+      pending = { email: email, password: pass };
+      p = signInAndEnter(email, pass).catch(function (err) {
+        if (authErr(err) === 'unverified') { setMode('verify'); msg('Seu e-mail ainda não foi confirmado. Enviamos um código.', 'ok'); return; }
+        throw err;
+      });
+    } else if (mode === 'signup') {
+      pending = { email: email, password: pass };
+      p = auth.signUp.email({ email: email, password: pass, name: 'Administrador' }).then(function () { setMode('verify'); });
+    } else if (mode === 'verify') {
+      p = auth.emailOtp.verifyEmail({ email: email, otp: code }).then(function () {
+        if (pending.password) return signInAndEnter(email, pending.password);
+        setMode('login'); msg('E-mail confirmado! Agora entre com sua senha.', 'ok');
+      });
+    } else if (mode === 'reset') {
+      pending = { email: email, password: '' };
+      p = sendCode(email, 'forget-password').then(function () { setMode('resetCode'); });
+    } else {
+      p = auth.emailOtp.resetPassword({ email: email, otp: code, password: pass }).then(function () {
+        pending.password = pass;
+        return signInAndEnter(email, pass);
+      });
+    }
+    p.then(done).catch(function (err) {
+      done();
+      var m = authErr(err);
+      msg(m === 'unverified' ? 'Confirme o e-mail com o código enviado.' : m, 'error');
+    });
+  });
+
+  $all('.js-logout').forEach(function (b) {
+    b.addEventListener('click', function () {
+      Promise.resolve(auth.signOut()).catch(function () {}).then(function () { setMode('login'); show('authView'); });
+    });
+  });
+
+  function currentSession() {
+    return Promise.resolve(auth.getSession()).then(function (r) {
+      var d = r && (r.data !== undefined ? r.data : r);
+      return d && d.session ? d : null;
+    }).catch(function () { return null; });
+  }
+
+  // JWT da sessão (usado pela função de fotos; vale ~15 min e é renovado pela biblioteca)
+  function jwt() {
+    return currentSession().then(function (d) {
+      var t = d && d.session && d.session.token;
+      if (!t) throw new Error('Sua sessão expirou. Entre novamente.');
+      return t;
+    });
+  }
+
+  function enter(d) {
+    if (!d || !d.session) { setMode('login'); show('authView'); return; }
+    $('#userEmail').textContent = (d.user && d.user.email) || '';
+    sb.rpc('is_admin').then(function (res) {
+      if (res.error) throw res.error;
+      if (res.data !== true) { show('deniedView'); return; }
+      show('appView');
+      loadAll();
+    }).catch(function (err) { setMode('login'); show('authView'); msg(errMsg(err), 'error'); });
+  }
+
+  currentSession().then(enter);
 
   // ===== Navegação =====
   function go(view) {
@@ -220,7 +294,7 @@
       if (!confirm('Excluir "' + p.name + '"? Essa ação não pode ser desfeita.')) return;
       sb.from('products').delete().eq('id', p.id).then(function (r) {
         if (r.error) throw r.error;
-        if (p.image_path) sb.storage.from(CFG.bucket).remove([p.image_path]);
+        removeFoto(p.image_path);
         toast('Produto excluído.');
         loadAll();
       }).catch(function (err) { toast(errMsg(err), true); });
@@ -306,12 +380,8 @@
     var upload = Promise.resolve(null);
     if (editing.file) {
       upload = prepareImage(editing.file).then(function (blob) {
-        var ext = blob.type === 'image/webp' ? 'webp' : blob.type === 'image/png' ? 'png' : 'jpg';
-        var path = 'produtos/' + uuid() + '.' + ext;
-        return sb.storage.from(CFG.bucket).upload(path, blob, { contentType: blob.type, cacheControl: '31536000', upsert: false }).then(function (r) {
-          if (r.error) throw r.error;
-          return { path: path, url: sb.storage.from(CFG.bucket).getPublicUrl(path).data.publicUrl };
-        });
+        if (blob.size > 8 * 1024 * 1024) throw new Error('A foto ficou maior que 8 MB. Use uma foto menor.');
+        return uploadFoto(blob);
       });
     }
     upload.then(function (up) {
@@ -319,8 +389,8 @@
       else if (editing.removePhoto) { row.image_url = ''; row.image_path = ''; }
       var q = p.id ? sb.from('products').update(row).eq('id', p.id) : sb.from('products').insert(row);
       return q.then(function (r) {
-        if (r.error) { if (up) sb.storage.from(CFG.bucket).remove([up.path]); throw r.error; }
-        if (oldPath && (up || editing.removePhoto)) sb.storage.from(CFG.bucket).remove([oldPath]);
+        if (r.error) { if (up) removeFoto(up.path); throw r.error; }
+        if (oldPath && (up || editing.removePhoto)) removeFoto(oldPath);
       });
     }).then(function () {
       busy(btn, false); closeModal(); toast('Produto salvo! Já está no site.'); loadAll();

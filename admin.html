@@ -37,31 +37,20 @@
       <form id="loginForm" class="auth__form" novalidate>
         <h1 id="authTitle">Entrar no painel</h1>
         <p class="muted" id="authHint">Use o e-mail cadastrado como administrador.</p>
-        <label>E-mail<input type="email" name="email" autocomplete="username" required></label>
-        <label id="passLabel">Senha<input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
+        <label id="emailLabel">E-mail<input type="email" name="email" autocomplete="username" required></label>
+        <label id="codeLabel" hidden>Código de 6 dígitos<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" placeholder="000000"></label>
+        <label id="passLabel"><span id="passText">Senha</span><input type="password" name="password" autocomplete="current-password" minlength="8" required></label>
         <button class="btn btn--red btn--block" type="submit" id="authSubmit">Entrar</button>
         <p class="auth__msg" id="authMsg" role="status"></p>
         <div class="auth__links">
           <button type="button" class="link" data-mode="signup">Primeiro acesso? Criar senha</button>
           <button type="button" class="link" data-mode="reset">Esqueci a senha</button>
+          <button type="button" class="link" data-mode="resend" hidden>Reenviar código</button>
           <button type="button" class="link" data-mode="login" hidden>Voltar para o login</button>
         </div>
       </form>
     </div>
     <a class="auth__back" href="./">← Voltar para o site</a>
-  </main>
-
-  <!-- Nova senha (link de recuperação) -->
-  <main class="auth" id="newPassView" hidden>
-    <div class="auth__card">
-      <div class="brand brand--dark"><span class="brand__top">TOP III</span><span class="brand__sub">Painel administrativo</span></div>
-      <form id="newPassForm" class="auth__form" novalidate>
-        <h1>Definir nova senha</h1>
-        <label>Nova senha<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
-        <button class="btn btn--red btn--block" type="submit">Salvar senha</button>
-        <p class="auth__msg" id="newPassMsg" role="status"></p>
-      </form>
-    </div>
   </main>
 
   <!-- Sem permissão -->
@@ -175,7 +164,7 @@
 
   <div class="boot" id="bootView"><span class="spinner" aria-hidden="true"></span><span>Carregando painel…</span></div>
 
-  <script src="assets/vendor/supabase-2.45.4.min.js"></script>
+  <script src="assets/vendor/neon-js-0.10.2.min.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/draw.js"></script>
   <script src="assets/js/admin.js"></script>

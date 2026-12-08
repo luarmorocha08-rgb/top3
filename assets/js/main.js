@@ -67,10 +67,29 @@
   }
 
   // ===== Dados do banco =====
-  var CACHE_KEY = 'top3-site-cache-v1';
+  var CACHE_KEY = 'top3-site-cache-v2';
+  // Visitantes leem sem login (papel "anônimo" da Data API do Neon, só leitura).
+  // Se o servidor exigir um token anônimo, ele é buscado uma vez no Neon Auth e reaproveitado.
+  var anonToken = null;
+  function getAnonToken() {
+    if (anonToken) return Promise.resolve(anonToken);
+    return fetch(CFG.authUrl + '/token/anonymous', { credentials: 'omit' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) {
+        var tok = '';
+        try { var j = JSON.parse(t); tok = j.token || j.jwt || j.access_token || ''; } catch (e) { tok = t.trim(); }
+        anonToken = /^[\w-]+\.[\w-]+\.[\w-]+$/.test(tok) ? tok : null;
+        return anonToken;
+      }).catch(function () { return null; });
+  }
   function api(path) {
-    return fetch(CFG.supabaseUrl + '/rest/v1/' + path, {
-      headers: { apikey: CFG.supabaseKey, Authorization: 'Bearer ' + CFG.supabaseKey }
+    var url = CFG.dataApiUrl + '/' + path;
+    function get(token) {
+      return fetch(url, { headers: token ? { Authorization: 'Bearer ' + token } : {} });
+    }
+    return get(anonToken).then(function (r) {
+      if (r.status !== 401) return r;
+      return getAnonToken().then(function (t) { return t ? get(t) : r; });
     }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
   }
 
