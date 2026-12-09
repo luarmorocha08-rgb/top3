@@ -28,6 +28,16 @@
     <symbol id="a-search" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></g></symbol>
     <symbol id="a-eye" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></g></symbol>
     <symbol id="a-eyeoff" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.9 17.9A10 10 0 0 1 12 20c-7 0-11-8-11-8a18.5 18.5 0 0 1 5.1-5.9M9.9 4.2A9 9 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></g></symbol>
+    <symbol id="a-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="a-text" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7V4h16v3M9 20h6M12 4v16"/></symbol>
+    <symbol id="a-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></g></symbol>
+    <symbol id="a-brush" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9 17 4a2.12 2.12 0 0 1 3 3l-7.9 7.94"/><path d="M7.07 14.94C5.41 14.94 4 16.3 4 18c0 1.31-1.5 2-2 2 1 1 2.5 2 4 2 2.2 0 4.07-1.8 4.07-4 0-1.66-1.34-3.06-3-3.06z"/></g></symbol>
+    <symbol id="a-megaphone" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></symbol>
+    <symbol id="a-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m18 15-6-6-6 6"/></symbol>
+    <symbol id="a-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="a-copy" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></g></symbol>
+    <symbol id="a-download" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+    <symbol id="a-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M20 6 9 17l-5-5"/></symbol>
   </svg>
 
   <!-- Login -->
@@ -68,9 +78,16 @@
     <aside class="side">
       <div class="brand"><span class="brand__top">TOP III</span><span class="brand__sub">Painel administrativo</span></div>
       <nav class="side__nav" aria-label="Seções do painel">
-        <button class="nav-item is-active" data-view="produtos"><svg><use href="#a-box"/></svg><span>Produtos</span></button>
+        <span class="side__label">Geral</span>
+        <button class="nav-item is-active" data-view="inicio"><svg><use href="#a-home"/></svg><span>Início</span></button>
+        <span class="side__label">Catálogo</span>
+        <button class="nav-item" data-view="produtos"><svg><use href="#a-box"/></svg><span>Produtos</span><em class="nav-count" id="navCountProd"></em></button>
         <button class="nav-item" data-view="secoes"><svg><use href="#a-grid"/></svg><span>Seções</span></button>
         <button class="nav-item" data-view="obras"><svg><use href="#a-build"/></svg><span>Obras</span></button>
+        <span class="side__label">Site</span>
+        <button class="nav-item" data-view="textos"><svg><use href="#a-text"/></svg><span>Textos</span></button>
+        <button class="nav-item" data-view="faq"><svg><use href="#a-help"/></svg><span>Perguntas</span></button>
+        <button class="nav-item" data-view="aparencia"><svg><use href="#a-brush"/></svg><span>Aparência</span></button>
         <button class="nav-item" data-view="config"><svg><use href="#a-gear"/></svg><span>Configurações</span></button>
       </nav>
       <div class="side__foot">
@@ -81,15 +98,47 @@
     </aside>
 
     <main class="main">
-      <!-- Produtos -->
-      <section class="view is-active" id="view-produtos" aria-labelledby="t-produtos">
+      <!-- Início -->
+      <section class="view is-active" id="view-inicio" aria-labelledby="t-inicio">
         <header class="view__head">
-          <div><h1 id="t-produtos">Produtos</h1><p class="muted">Cadastre os produtos com foto. Eles aparecem na vitrine do site na hora.</p></div>
+          <div><h1 id="t-inicio">Visão geral</h1><p class="muted">Tudo o que aparece no site, num só lugar.</p></div>
+          <a class="btn btn--outline" href="./" target="_blank" rel="noopener"><svg><use href="#a-ext"/></svg> Abrir o site</a>
+        </header>
+        <div class="dash-stats" id="dashStats"></div>
+        <div class="dash-grid">
+          <div class="panel">
+            <h2 class="panel__title">Complete seu site</h2>
+            <div class="progress-ring" id="dashProgress"></div>
+            <ul class="todo" id="dashTodo"></ul>
+          </div>
+          <div class="panel">
+            <h2 class="panel__title">Atalhos</h2>
+            <div class="quick">
+              <button class="quick__btn" data-new="produto"><svg><use href="#a-plus"/></svg><span>Novo produto</span></button>
+              <button class="quick__btn" data-new="obra"><svg><use href="#a-build"/></svg><span>Nova obra</span></button>
+              <button class="quick__btn" data-go="textos"><svg><use href="#a-text"/></svg><span>Editar textos</span></button>
+              <button class="quick__btn" data-go="aparencia"><svg><use href="#a-megaphone"/></svg><span>Aviso no topo</span></button>
+              <button class="quick__btn" data-new="faq"><svg><use href="#a-help"/></svg><span>Nova pergunta</span></button>
+              <button class="quick__btn" data-go="config"><svg><use href="#a-gear"/></svg><span>Contatos</span></button>
+            </div>
+            <h2 class="panel__title mt">Alterados recentemente</h2>
+            <div class="recent" id="dashRecent"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Produtos -->
+      <section class="view" id="view-produtos" aria-labelledby="t-produtos">
+        <header class="view__head">
+          <div><h1 id="t-produtos">Produtos</h1><p class="muted">Cadastre os produtos com foto. Use as setas para mudar a ordem dentro de cada seção.</p></div>
           <button class="btn btn--red" data-new="produto"><svg><use href="#a-plus"/></svg> Novo produto</button>
         </header>
         <div class="toolbar">
           <label class="search"><svg><use href="#a-search"/></svg><input type="search" id="prodSearch" placeholder="Buscar produto"></label>
           <select id="prodFilter" aria-label="Filtrar por seção"><option value="">Todas as seções</option></select>
+          <select id="prodStatus" aria-label="Filtrar por situação">
+            <option value="">Todos</option><option value="on">Visíveis no site</option><option value="off">Ocultos</option><option value="nophoto">Sem foto</option>
+          </select>
         </div>
         <div class="stats-row" id="prodStats"></div>
         <div class="list" id="prodList"></div>
@@ -98,7 +147,7 @@
       <!-- Seções -->
       <section class="view" id="view-secoes" aria-labelledby="t-secoes">
         <header class="view__head">
-          <div><h1 id="t-secoes">Seções da vitrine</h1><p class="muted">As linhas de produto do site (Freezers, Prateleiras, Cestinhas…). A ordem define a sequência no site.</p></div>
+          <div><h1 id="t-secoes">Seções da vitrine</h1><p class="muted">As linhas de produto do site (Freezers, Prateleiras, Cestinhas…). Use as setas para mudar a ordem.</p></div>
           <button class="btn btn--red" data-new="secao"><svg><use href="#a-plus"/></svg> Nova seção</button>
         </header>
         <div class="list" id="catList"></div>
@@ -107,16 +156,82 @@
       <!-- Obras -->
       <section class="view" id="view-obras" aria-labelledby="t-obras">
         <header class="view__head">
-          <div><h1 id="t-obras">Obras em andamento</h1><p class="muted">Projetos mostrados na seção "Obras" do site.</p></div>
+          <div><h1 id="t-obras">Obras em andamento</h1><p class="muted">Projetos mostrados na seção "Obras" do site. Agora com foto.</p></div>
           <button class="btn btn--red" data-new="obra"><svg><use href="#a-plus"/></svg> Nova obra</button>
         </header>
         <div class="list" id="obraList"></div>
       </section>
 
+      <!-- Textos -->
+      <section class="view" id="view-textos" aria-labelledby="t-textos">
+        <header class="view__head">
+          <div><h1 id="t-textos">Textos do site</h1><p class="muted">Edite títulos, frases e listas de cada parte do site. Deixe um campo vazio para voltar ao texto original.</p></div>
+        </header>
+        <div class="hint">
+          <strong>Dica:</strong> use os marcadores <code>{anos}</code>, <code>{desde}</code>, <code>{endereco}</code>, <code>{telefone}</code>, <code>{email}</code> e <code>{horario}</code>: eles são trocados automaticamente pelos dados de Configurações.
+        </div>
+        <form id="textosForm" class="stack"></form>
+        <div class="savebar" id="textosBar" hidden><span>Alterações não salvas</span><button class="btn btn--outline" type="button" id="textosReset">Desfazer</button><button class="btn btn--red" type="submit" form="textosForm">Salvar textos</button></div>
+      </section>
+
+      <!-- Perguntas -->
+      <section class="view" id="view-faq" aria-labelledby="t-faq">
+        <header class="view__head">
+          <div><h1 id="t-faq">Perguntas frequentes</h1><p class="muted">As dúvidas que aparecem no fim do site. Use as setas para mudar a ordem.</p></div>
+          <button class="btn btn--red" data-new="faq"><svg><use href="#a-plus"/></svg> Nova pergunta</button>
+        </header>
+        <div class="list" id="faqList"></div>
+      </section>
+
+      <!-- Aparência -->
+      <section class="view" id="view-aparencia" aria-labelledby="t-aparencia">
+        <header class="view__head">
+          <div><h1 id="t-aparencia">Aparência</h1><p class="muted">Aviso no topo, blocos visíveis, foto principal e como o site aparece no Google.</p></div>
+        </header>
+        <form id="aparenciaForm" class="stack">
+          <div class="panel">
+            <h2 class="panel__title">Aviso no topo do site</h2>
+            <p class="muted small">Uma faixa colorida acima do menu, para promoções, feriados ou novidades.</p>
+            <div class="form-grid">
+              <label class="check span-2"><input type="checkbox" name="aviso_ativo"> Mostrar o aviso no site</label>
+              <label class="span-2">Texto do aviso<input name="aviso_texto" maxlength="140" placeholder="Ex.: Fábrica fechada dia 25/12. Retiradas a partir de 26/12."></label>
+              <label>Cor<select name="aviso_estilo"><option value="vermelho">Vermelho</option><option value="aco">Cinza aço</option><option value="gelo">Azul gelo</option></select></label>
+              <label>Botão no aviso<select name="aviso_tipo"><option value="">Sem botão</option><option value="whatsapp">Abrir WhatsApp</option><option value="secao">Ir para uma parte do site</option><option value="url">Link externo</option></select></label>
+              <label data-aviso="texto">Texto do botão<input name="aviso_link_texto" maxlength="30" placeholder="Ex.: Saiba mais"></label>
+              <label data-aviso="secao">Parte do site<select name="aviso_secao"><option value="#produtos">Vitrine de produtos</option><option value="#orcamento">Orçamento</option><option value="#obras">Obras</option><option value="#assistencia">Assistência técnica</option><option value="#faq">Perguntas frequentes</option><option value="#contato">Contato</option></select></label>
+              <label data-aviso="url">Link (começando com https://)<input name="aviso_url" type="url" placeholder="https://..."></label>
+              <div class="span-2"><span class="field-label">Prévia</span><div class="announce-preview" id="avisoPreview"></div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel__title">Blocos visíveis no site</h2>
+            <p class="muted small">Desmarque para esconder um bloco sem apagar o conteúdo.</p>
+            <div class="toggles" id="secoesToggles"></div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel__title">Foto principal do topo</h2>
+            <p class="muted small">Coloque uma foto da fábrica, da loja ou dos equipamentos no lugar das geladeiras ilustradas. Fotos na horizontal ficam melhores.</p>
+            <div id="heroPhotoField"></div>
+          </div>
+
+          <div class="panel">
+            <h2 class="panel__title">Como o site aparece no Google</h2>
+            <div class="form-grid">
+              <label class="span-2">Título da página <small class="counter" data-for="seo_titulo"></small><input name="seo_titulo" maxlength="70" placeholder="TOP III Refrigeração e Equipamentos"></label>
+              <label class="span-2">Descrição <small class="counter" data-for="seo_descricao"></small><textarea name="seo_descricao" maxlength="170" placeholder="Freezers, expositores, câmaras frias, prateleiras, cestinhas e checkouts com retirada na fábrica em Itanhaém/SP."></textarea></label>
+              <div class="span-2"><span class="field-label">Prévia no Google</span><div class="serp"><span class="serp__url">top3-nu.vercel.app</span><span class="serp__title" id="serpTitle"></span><span class="serp__desc" id="serpDesc"></span></div></div>
+            </div>
+          </div>
+          <div class="form-actions"><button class="btn btn--red" type="submit">Salvar aparência</button></div>
+        </form>
+      </section>
+
       <!-- Configurações -->
       <section class="view" id="view-config" aria-labelledby="t-config">
         <header class="view__head">
-          <div><h1 id="t-config">Configurações do site</h1><p class="muted">Contatos, endereço e números exibidos no site.</p></div>
+          <div><h1 id="t-config">Configurações</h1><p class="muted">Contatos, endereço e números exibidos no site.</p></div>
         </header>
         <form class="panel form-grid" id="configForm">
           <h2>Contato</h2>
@@ -135,13 +250,22 @@
           <label>Obras concluídas<input name="obras_concluidas" type="number" min="0"></label>
           <div class="form-actions span-2"><button class="btn btn--red" type="submit">Salvar configurações</button></div>
         </form>
+        <div class="panel mt-panel">
+          <h2 class="panel__title">Cópia de segurança</h2>
+          <p class="muted small">Baixe um arquivo com todo o conteúdo do site (produtos, seções, obras, textos e configurações). Guarde no computador; as fotos continuam salvas no servidor.</p>
+          <button class="btn btn--outline" type="button" id="backupBtn"><svg><use href="#a-download"/></svg> Baixar cópia de segurança</button>
+        </div>
       </section>
     </main>
 
     <nav class="bottom-nav" aria-label="Seções do painel">
-      <button class="nav-item is-active" data-view="produtos"><svg><use href="#a-box"/></svg><span>Produtos</span></button>
+      <button class="nav-item is-active" data-view="inicio"><svg><use href="#a-home"/></svg><span>Início</span></button>
+      <button class="nav-item" data-view="produtos"><svg><use href="#a-box"/></svg><span>Produtos</span></button>
       <button class="nav-item" data-view="secoes"><svg><use href="#a-grid"/></svg><span>Seções</span></button>
       <button class="nav-item" data-view="obras"><svg><use href="#a-build"/></svg><span>Obras</span></button>
+      <button class="nav-item" data-view="textos"><svg><use href="#a-text"/></svg><span>Textos</span></button>
+      <button class="nav-item" data-view="faq"><svg><use href="#a-help"/></svg><span>Perguntas</span></button>
+      <button class="nav-item" data-view="aparencia"><svg><use href="#a-brush"/></svg><span>Aparência</span></button>
       <button class="nav-item" data-view="config"><svg><use href="#a-gear"/></svg><span>Ajustes</span></button>
     </nav>
   </div>
@@ -167,6 +291,7 @@
   <script src="assets/vendor/neon-js-0.10.2.min.js"></script>
   <script src="assets/js/config.js"></script>
   <script src="assets/js/draw.js"></script>
+  <script src="assets/js/content.js"></script>
   <script src="assets/js/admin.js"></script>
 </body>
 </html>

@@ -4,6 +4,7 @@
 
   var CFG = window.TOP3_CONFIG || {};
   var D = window.TOP3_DRAW;
+  var C = window.TOP3_CONTENT;
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -67,7 +68,7 @@
   }
 
   // ===== Dados do banco =====
-  var CACHE_KEY = 'top3-site-cache-v2';
+  var CACHE_KEY = 'top3-site-cache-v3';
   // Visitantes leem sem login (papel "anônimo" da Data API do Neon, só leitura).
   // Se o servidor exigir um token anônimo, ele é buscado uma vez no Neon Auth e reaproveitado.
   var anonToken = null;
@@ -108,7 +109,7 @@
     });
     var obras = (raw.obras || []).map(function (o) {
       return { title: o.title || '', city: o.city || '', description: o.description || '', scope: Array.isArray(o.scope) ? o.scope : [],
-        progress: Math.max(0, Math.min(100, +o.progress || 0)), status: o.status || 'andamento', conclusion: o.conclusion || '' };
+        progress: Math.max(0, Math.min(100, +o.progress || 0)), status: o.status || 'andamento', conclusion: o.conclusion || '', photo: safeUrl(o.image_url) };
     });
     var settings = (raw.settings && raw.settings[0] && raw.settings[0].data) || {};
     return { cats: cats, products: products, obras: obras, settings: settings };
@@ -130,7 +131,7 @@
     Promise.all([
       api('categories?select=id,name,description,illustration,sort&order=sort.asc,name.asc'),
       api('products?select=id,category_id,name,tag,description,specs,image_url,sort&active=eq.true&order=sort.asc,created_at.desc'),
-      api('obras?select=title,city,description,scope,progress,status,conclusion,sort&active=eq.true&order=sort.asc,created_at.desc'),
+      api('obras?select=title,city,description,scope,progress,status,conclusion,image_url,sort&active=eq.true&order=sort.asc,created_at.desc'),
       api('settings?select=data&id=eq.1')
     ]).then(function (res) {
       var d = normalize({ categories: res[0], products: res[1], obras: res[2], settings: res[3] });
@@ -165,13 +166,80 @@
       if (v > 0) setCount(el, v);
     });
     setCount($('#countLinhas'), CATS.length);
+    renderContent(s);
+    bindWpp(document);
+  }
+
+  // ===== Textos, listas e aparência editados no painel =====
+  var BENEFIT_ICONS = ['i-factory', 'i-shield', 'i-tool', 'i-card'];
+  function check(t) { return '<li><svg class="ic"><use href="#i-check"/></svg> ' + esc(t) + '</li>'; }
+  function renderContent(s) {
+    if (!C) return;
+    $all('[data-t]').forEach(function (el) {
+      var t = C.text(s, el.getAttribute('data-t'));
+      if (el.tagName === 'H1') { if (el.getAttribute('aria-label') !== t) { el.textContent = t; el.removeAttribute('data-split'); splitTitle(); } return; }
+      el.textContent = t;
+    });
+    $all('[data-t-ph]').forEach(function (el) { el.placeholder = C.text(s, el.getAttribute('data-t-ph')); });
+
+    var ben = C.list(s, 'beneficios').slice(0, 4);
+    $('#benefitsGrid').innerHTML = ben.map(function (b, i) {
+      return '<div class="benefit"><svg class="ic"><use href="#' + BENEFIT_ICONS[i % 4] + '"/></svg><div><strong>' + esc(C.fill(b.titulo, s)) + '</strong><span>' + esc(C.fill(b.texto, s)) + '</span></div></div>';
+    }).join('');
+    var seg = C.list(s, 'segmentos');
+    var one = seg.map(function (x) { return '<span>' + esc(x) + '</span><svg aria-hidden="true"><use href="#i-flake"/></svg>'; }).join('');
+    $('#marqueeTrack').innerHTML = one + one;
+    $('.marquee').setAttribute('aria-label', 'Segmentos atendidos: ' + seg.join(', '));
+    $('#assistList').innerHTML = C.list(s, 'assist_itens').map(function (x) { return check(C.fill(x, s)); }).join('');
+    $('#orcList').innerHTML = C.list(s, 'orc_itens').map(function (x) { return check(C.fill(x, s)); }).join('');
+    $('#faqList').innerHTML = C.list(s, 'faq').filter(function (f) { return f && f.q; }).map(function (f) {
+      return '<details><summary>' + esc(C.fill(f.q, s)) + '</summary><p>' + esc(C.fill(f.a, s)) + '</p></details>';
+    }).join('');
+
     var badge = $('.hero__badge');
     if (badge) {
       badge.querySelector('.hero__badge-n').textContent = s.anos || 25;
-      badge.querySelector('.hero__badge-t').textContent = 'Refrigerando o comércio desde ' + (s.desde || 2001);
+      badge.querySelector('b').textContent = C.text(s, 'hero_selo_titulo');
+      badge.querySelector('.hero__badge-t').textContent = C.text(s, 'hero_selo_texto');
     }
-    bindWpp(document);
+
+    // Blocos visíveis
+    var vis = s.secoes || {};
+    C.SECTIONS.forEach(function (sec) {
+      var on = vis[sec.key] !== false;
+      $all(sec.sel).forEach(function (el) { el.hidden = !on; });
+      if (sec.nav) $all('a[href="' + sec.nav + '"]').forEach(function (a) { a.hidden = !on; });
+    });
+
+    // Aviso no topo
+    var av = s.aviso || {}, bar = $('#announce');
+    var dismissed = false;
+    try { dismissed = sessionStorage.getItem('top3-aviso-fechado') === String(av.texto || ''); } catch (e) { dismissed = false; }
+    if (av.ativo && av.texto && !dismissed) {
+      bar.hidden = false;
+      bar.className = 'announce announce--' + (/^(vermelho|aco|gelo)$/.test(av.estilo) ? av.estilo : 'vermelho');
+      $('#announceText').textContent = C.fill(av.texto, s);
+      var link = $('#announceLink'), href = String(av.link || '').trim();
+      var okHref = /^https:\/\//i.test(href) || /^#[\w-]+$/.test(href) || href === 'whatsapp';
+      link.hidden = !(okHref && av.link_texto);
+      if (!link.hidden) {
+        link.textContent = av.link_texto;
+        if (href === 'whatsapp') { link.className = 'js-wpp'; link.setAttribute('data-msg', 'Olá! Vi o aviso no site: ' + av.texto); }
+        else { link.className = ''; link.href = href; link.target = /^https/.test(href) ? '_blank' : ''; link.rel = 'noopener'; }
+      }
+    } else { bar.hidden = true; }
+
+    // Foto do topo e título no Google
+    renderHeroVisual(s);
+    var seo = s.seo || {};
+    if (seo.titulo) document.title = String(seo.titulo).slice(0, 70);
+    if (seo.descricao) { var md = $('meta[name="description"]'); if (md) md.setAttribute('content', String(seo.descricao).slice(0, 170)); }
   }
+
+  $('#announceClose').addEventListener('click', function () {
+    $('#announce').hidden = true;
+    try { sessionStorage.setItem('top3-aviso-fechado', String((SETTINGS.aviso || {}).texto || '')); } catch (e) { /* sem armazenamento */ }
+  });
 
   function setCount(el, v) {
     if (!el) return;
@@ -183,12 +251,29 @@
   }
 
   // ===== Hero =====
+  var heroPhoto = null;
+  function badgeHtml() {
+    return '<div class="hero__badge" data-depth="36"><span class="hero__badge-n">25</span><span><b>anos de mercado</b><span class="hero__badge-t">Refrigerando o comércio desde 2001</span></span></div>';
+  }
+  function renderHeroVisual(s) {
+    var img = safeUrl(s && s.hero_imagem && s.hero_imagem.url);
+    if (img === heroPhoto) return;
+    heroPhoto = img;
+    var vis = $('#heroVisual');
+    var keep = vis.querySelector('.hero__badge');
+    var badge = keep ? keep.outerHTML : badgeHtml();
+    vis.innerHTML = (img
+      ? '<span class="hv hv--photo" data-depth="10"><img src="' + esc(img) + '" alt="" decoding="async"></span>'
+      : '<span class="hv hv--main" data-depth="14">' + D.vertical(2, { seed: 41 }) + '</span>' +
+        '<span class="hv hv--side" data-depth="26">' + D.vertical(1, { dark: true, seed: 43, header: '#4A5A68' }) + '</span>') + badge;
+  }
   function renderHero() {
-    $('#heroVisual').innerHTML =
-      '<span class="hv hv--main" data-depth="14">' + D.vertical(2, { seed: 41 }) + '</span>' +
-      '<span class="hv hv--side" data-depth="26">' + D.vertical(1, { dark: true, seed: 43, header: '#4A5A68' }) + '</span>' +
-      '<div class="hero__badge" data-depth="36"><span class="hero__badge-n">25</span><span><b>anos de mercado</b><span class="hero__badge-t">Refrigerando o comércio desde 2001</span></span></div>';
-    // Título com entrada palavra por palavra
+    heroPhoto = undefined;
+    renderHeroVisual(null);
+    splitTitle();
+  }
+  // Título com entrada palavra por palavra
+  function splitTitle() {
     var h1 = $('.hero h1');
     if (h1 && !reduceMotion && !h1.getAttribute('data-split')) {
       h1.setAttribute('data-split', '1');
@@ -235,8 +320,8 @@
   function emptyCard(c) {
     return '<article class="card card--empty">' +
       '<div class="card__media">' + art(c.illustration) + '</div>' +
-      '<div class="card__body"><h3>Novos modelos em breve</h3>' +
-      '<p>Estamos atualizando as fotos desta linha. Consulte os modelos disponíveis na fábrica.</p>' +
+      '<div class="card__body"><h3>' + esc(C ? C.text(SETTINGS, 'vit_vazio_titulo') : 'Novos modelos em breve') + '</h3>' +
+      '<p>' + esc(C ? C.text(SETTINGS, 'vit_vazio_texto') : '') + '</p>' +
       '<a class="btn btn--outline btn--sm js-wpp" href="#" data-msg="' + esc('Olá! Quais modelos de ' + c.name + ' vocês têm disponíveis?') + '"><svg class="ic"><use href="#i-wpp"/></svg> Consultar disponibilidade</a>' +
       '</div></article>';
   }
@@ -312,12 +397,11 @@
   var STATUS = { inicio: ['status--start', 'Início de obra'], andamento: ['', 'Em andamento'], final: ['status--final', 'Fase final'], concluida: ['status--final', 'Concluída'] };
   function renderObras() {
     var grid = $('#obrasGrid');
-    var sec = $('#obras');
     if (!OBRAS.length) { grid.innerHTML = '<p class="loading-note">Em breve, as obras em andamento.</p>'; return; }
-    sec.hidden = false;
     grid.innerHTML = OBRAS.map(function (o) {
       var st = STATUS[o.status] || STATUS.andamento;
-      return '<article class="obra" data-tilt>' +
+      return '<article class="obra' + (o.photo ? ' obra--photo' : '') + '" data-tilt>' +
+        (o.photo ? '<div class="obra__img"><img src="' + esc(o.photo) + '" alt="' + esc(o.title) + '" loading="lazy" decoding="async"></div>' : '') +
         '<div class="obra__top"><span class="status ' + st[0] + '">' + st[1] + '</span>' +
         (o.city ? '<span class="obra__city"><svg class="ic"><use href="#i-pin"/></svg> ' + esc(o.city) + '</span>' : '') + '</div>' +
         '<h3>' + esc(o.title) + '</h3>' +

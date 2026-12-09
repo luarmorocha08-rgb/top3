@@ -26,6 +26,18 @@ O conteúdo do site (produtos com foto, seções, obras e configurações) é ed
   - as credenciais do armazenamento são injetadas pelo Neon e nunca vão ao navegador.
 - **Biblioteca do navegador:** `assets/vendor/neon-js-0.10.2.min.js` (pacote `@neon/neon-js`, licença Apache-2.0), usada só pelo painel.
 
+### O que dá para editar no painel
+- **Início:** resumo do site, checklist "complete seu site", atalhos e produtos alterados recentemente.
+- **Produtos:** foto, nome, seção, etiqueta, descrição, especificações e visibilidade. Também duplicar, reordenar (setas) e filtrar (visíveis, ocultos, sem foto).
+- **Seções:** criar, renomear, reordenar e escolher a ilustração.
+- **Obras:** com foto, cidade, situação, andamento, previsão e ordem.
+- **Textos:** todos os títulos, frases e botões do site. Também as 4 vantagens, os segmentos da faixa em movimento e os itens de assistência e orçamento. Marcadores `{anos}`, `{desde}`, `{endereco}`, `{telefone}`, `{email}` e `{horario}` são trocados automaticamente.
+- **Perguntas:** criar, editar, reordenar e excluir.
+- **Aparência:** aviso no topo (cor e botão), blocos visíveis, foto principal do topo e título/descrição do Google.
+- **Configurações:** contatos, endereço, números da empresa e cópia de segurança (arquivo JSON).
+
+Textos, listas, aviso e aparência ficam em `settings.data` (campos `textos`, `listas`, `aviso`, `secoes`, `hero_imagem`, `seo`). O mapa do que é editável, com os textos originais, está em `assets/js/content.js`.
+
 ### Primeiro acesso
 Em /admin, clique em "Primeiro acesso? Criar senha", use o e-mail de administrador, escolha a senha e digite o código que chega por e-mail.
 
@@ -42,5 +54,6 @@ O site guarda uma cópia local do conteúdo no navegador do visitante para abrir
 - `admin.html`, `assets/css/admin.css`, `assets/js/admin.js` — painel
 - `assets/js/config.js` — endereços públicos do Neon
 - `assets/js/draw.js` — ilustrações das seções (usadas no site e no painel)
+- `assets/js/content.js` — textos e listas editáveis, com os valores originais
 - `neon/fotos/index.mjs` — função de envio de fotos (roda no Neon)
 - `vercel.json` — endereço limpo `/admin` e cabeçalhos

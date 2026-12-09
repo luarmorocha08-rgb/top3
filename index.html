@@ -45,10 +45,13 @@
     <symbol id="i-fb" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></symbol>
   </svg>
 
+  <!-- Aviso (editável no painel) -->
+  <div class="announce" id="announce" hidden><div class="container announce__inner"><span id="announceText"></span><a id="announceLink" hidden></a><button class="announce__x" id="announceClose" type="button" aria-label="Fechar aviso">×</button></div></div>
+
   <!-- Barra superior -->
   <div class="topbar">
     <div class="container topbar__inner">
-      <p><svg class="ic"><use href="#i-flake"/></svg> <strong><span data-s="anos">25</span> anos de experiência</strong> &nbsp;·&nbsp; Retirada na fábrica &nbsp;·&nbsp; Instalação e assistência técnica própria</p>
+      <p><svg class="ic"><use href="#i-flake"/></svg> <span data-t="topo_faixa">25 anos de experiência · Retirada na fábrica · Instalação e assistência técnica própria</span></p>
       <div class="topbar__links">
         <a href="#" class="js-wpp"><svg class="ic"><use href="#i-wpp"/></svg> <span data-s="telefone">(13) 99760-3462</span></a>
         <a href="mailto:contato@top3refrigeracao.com.br" data-email><svg class="ic"><use href="#i-mail"/></svg> <span data-s="email">contato@top3refrigeracao.com.br</span></a>
@@ -89,20 +92,20 @@
       <div class="hero__frost" aria-hidden="true"></div>
       <div class="container hero__inner">
         <div class="hero__text">
-          <span class="eyebrow eyebrow--light"><span data-s="anos">25</span> anos em refrigeração comercial e industrial</span>
-          <h1>Soluções completas em refrigeração para o seu negócio</h1>
-          <p class="hero__lead">Há <strong><span data-s="anos">25</span> anos</strong> equipando mercados, padarias e restaurantes: freezers, expositores, câmaras frias, gôndolas, cestinhas e checkouts com <strong>pronta retirada na fábrica</strong>, instalação e assistência técnica.</p>
+          <span class="eyebrow eyebrow--light" data-t="hero_eyebrow">25 anos em refrigeração comercial e industrial</span>
+          <h1 data-t="hero_titulo">Soluções completas em refrigeração para o seu negócio</h1>
+          <p class="hero__lead" data-t="hero_texto">Há 25 anos equipando mercados, padarias e restaurantes: freezers, expositores, câmaras frias, gôndolas, cestinhas e checkouts com pronta retirada na fábrica, instalação e assistência técnica.</p>
           <form class="hero-search" id="heroSearch" role="search">
             <svg class="ic"><use href="#i-search"/></svg>
-            <input type="search" name="q" placeholder="Buscar freezer, cestinha…" aria-label="Buscar produtos" autocomplete="off">
+            <input type="search" name="q" data-t-ph="hero_busca" placeholder="Buscar freezer, cestinha…" aria-label="Buscar produtos" autocomplete="off">
             <button type="submit">Buscar</button>
           </form>
           <div class="hero-chips">
             <a href="#cat-freezers">Freezers</a><a href="#cat-prateleiras">Prateleiras</a><a href="#cat-cestinhas">Cestinhas</a><a href="#cat-checkouts">Checkouts</a><a href="#cat-camaras">Câmaras frias</a>
           </div>
           <div class="hero__ctas">
-            <a href="#orcamento" class="btn btn--ice btn--lg">Solicite seu orçamento</a>
-            <a href="#" class="btn btn--ghost btn--lg js-wpp"><svg class="ic"><use href="#i-wpp"/></svg> Falar no WhatsApp</a>
+            <a href="#orcamento" class="btn btn--ice btn--lg"><span data-t="hero_botao">Solicite seu orçamento</span></a>
+            <a href="#" class="btn btn--ghost btn--lg js-wpp"><svg class="ic"><use href="#i-wpp"/></svg> <span data-t="hero_botao_wpp">Falar no WhatsApp</span></a>
           </div>
         </div>
         <div class="hero__visual" id="heroVisual" aria-hidden="true"></div>
@@ -111,7 +114,7 @@
 
     <!-- Benefícios -->
     <section class="benefits" aria-label="Vantagens">
-      <div class="container benefits__grid">
+      <div class="container benefits__grid" id="benefitsGrid">
         <div class="benefit"><svg class="ic"><use href="#i-factory"/></svg><div><strong>Retirada na fábrica</strong><span>Pronta retirada, direto da fábrica</span></div></div>
         <div class="benefit"><svg class="ic"><use href="#i-shield"/></svg><div><strong>Garantia total</strong><span>Equipamentos com garantia de fábrica</span></div></div>
         <div class="benefit"><svg class="ic"><use href="#i-tool"/></svg><div><strong>Assistência própria</strong><span>Instalação e manutenção especializada</span></div></div>
@@ -121,16 +124,16 @@
 
     <!-- Faixa de segmentos -->
     <div class="marquee" aria-label="Segmentos atendidos: Supermercados, Padarias, Açougues, Bares e restaurantes, Hortifrútis, Distribuidoras, Conveniências, Indústrias">
-      <div class="marquee__track" aria-hidden="true"><span>Supermercados</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Padarias</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Açougues</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Bares e restaurantes</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Hortifrútis</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Distribuidoras</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Conveniências</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Indústrias</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Supermercados</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Padarias</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Açougues</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Bares e restaurantes</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Hortifrútis</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Distribuidoras</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Conveniências</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Indústrias</span><svg aria-hidden="true"><use href="#i-flake"/></svg></div>
+      <div class="marquee__track" id="marqueeTrack" aria-hidden="true"><span>Supermercados</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Padarias</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Açougues</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Bares e restaurantes</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Hortifrútis</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Distribuidoras</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Conveniências</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Indústrias</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Supermercados</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Padarias</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Açougues</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Bares e restaurantes</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Hortifrútis</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Distribuidoras</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Conveniências</span><svg aria-hidden="true"><use href="#i-flake"/></svg><span>Indústrias</span><svg aria-hidden="true"><use href="#i-flake"/></svg></div>
     </div>
 
     <!-- Categorias -->
     <section class="section" id="categorias">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Categorias</span>
-          <h2>Encontre o equipamento ideal</h2>
-          <p>Tudo para montar ou renovar o seu negócio: da refrigeração às prateleiras, cestinhas e checkouts.</p>
+          <span class="eyebrow" data-t="cat_eyebrow">Categorias</span>
+          <h2 data-t="cat_titulo">Encontre o equipamento ideal</h2>
+          <p data-t="cat_texto">Tudo para montar ou renovar o seu negócio: da refrigeração às prateleiras, cestinhas e checkouts.</p>
         </div>
         <div class="cats" id="cats"></div>
       </div>
@@ -140,9 +143,9 @@
     <section class="section section--ice" id="produtos">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Vitrine de produtos</span>
-          <h2>Equipamentos a pronta retirada</h2>
-          <p>Navegue pelas seções, adicione os modelos ao seu orçamento e receba as melhores condições de pagamento.</p>
+          <span class="eyebrow" data-t="vit_eyebrow">Vitrine de produtos</span>
+          <h2 data-t="vit_titulo">Equipamentos a pronta retirada</h2>
+          <p data-t="vit_texto">Navegue pelas seções, adicione os modelos ao seu orçamento e receba as melhores condições de pagamento.</p>
         </div>
       </div>
       <div class="catbar" id="catbar">
@@ -162,10 +165,10 @@
     <section class="band">
       <div class="container band__inner">
         <div>
-          <h2>Precisa de um projeto sob medida?</h2>
-          <p>Dimensionamos câmaras frias e linhas completas de refrigeração para a sua operação.</p>
+          <h2 data-t="faixa_titulo">Precisa de um projeto sob medida?</h2>
+          <p data-t="faixa_texto">Dimensionamos câmaras frias e linhas completas de refrigeração para a sua operação.</p>
         </div>
-        <a href="#" class="btn btn--white btn--lg js-wpp"><svg class="ic"><use href="#i-wpp"/></svg> Falar com um especialista</a>
+        <a href="#" class="btn btn--white btn--lg js-wpp"><svg class="ic"><use href="#i-wpp"/></svg> <span data-t="faixa_botao">Falar com um especialista</span></a>
       </div>
     </section>
 
@@ -175,27 +178,27 @@
         <div class="split__media" aria-hidden="true">
           <div class="tech-card">
             <svg class="tech-card__ic"><use href="#i-tool"/></svg>
-            <span class="tech-card__big">24h</span>
-            <span>para atendimento de chamados emergenciais*</span>
+            <span class="tech-card__big" data-t="assist_card_valor">24h</span>
+            <span data-t="assist_card_texto">para atendimento de chamados emergenciais*</span>
           </div>
           <div class="tech-card tech-card--steel">
             <svg class="tech-card__ic"><use href="#i-flake"/></svg>
             <span class="tech-card__big" data-s="anos">25</span>
-            <span>anos de experiência em refrigeração</span>
+            <span data-t="assist_card2_texto">anos de experiência em refrigeração</span>
           </div>
         </div>
         <div>
-          <span class="eyebrow">Assistência técnica</span>
-          <h2>Seu equipamento funcionando sem parar</h2>
-          <p>Equipamento parado é produto perdido. Nossa equipe técnica atende contratos de manutenção preventiva e chamados corretivos para todas as marcas.</p>
-          <ul class="checklist">
+          <span class="eyebrow" data-t="assist_eyebrow">Assistência técnica</span>
+          <h2 data-t="assist_titulo">Seu equipamento funcionando sem parar</h2>
+          <p data-t="assist_texto">Equipamento parado é produto perdido. Nossa equipe técnica atende contratos de manutenção preventiva e chamados corretivos para todas as marcas.</p>
+          <ul class="checklist" id="assistList">
             <li><svg class="ic"><use href="#i-check"/></svg> Instalação de expositores, balcões e câmaras frias</li>
             <li><svg class="ic"><use href="#i-check"/></svg> Manutenção preventiva e contratos mensais</li>
             <li><svg class="ic"><use href="#i-check"/></svg> Troca de compressores, motores e controladores</li>
             <li><svg class="ic"><use href="#i-check"/></svg> Recarga de gás e reparo de vazamentos</li>
             <li><svg class="ic"><use href="#i-check"/></svg> Peças de reposição originais em estoque</li>
           </ul>
-          <a href="#" class="btn btn--red js-wpp" data-msg="Olá! Preciso de assistência técnica para um equipamento de refrigeração.">Agendar visita técnica</a>
+          <a href="#" class="btn btn--red js-wpp" data-msg="Olá! Preciso de assistência técnica para um equipamento de refrigeração."><span data-t="assist_botao">Agendar visita técnica</span></a>
         </div>
       </div>
     </section>
@@ -210,8 +213,8 @@
             <span class="anniv__flakes"><svg><use href="#i-flake"/></svg><svg><use href="#i-flake"/></svg><svg><use href="#i-flake"/></svg></span>
           </div>
           <div>
-            <h2><span data-s="anos">25</span> anos refrigerando o comércio</h2>
-            <p>Desde <span data-s="desde">2001</span> a TOP III projeta, vende, instala e mantém equipamentos para quem vive de vender bem: mercados, padarias, açougues, bares, restaurantes e indústrias.</p>
+            <h2 data-t="numeros_titulo">25 anos refrigerando o comércio</h2>
+            <p data-t="numeros_texto">Desde 2001 a TOP III projeta, vende, instala e mantém equipamentos para quem vive de vender bem: mercados, padarias, açougues, bares, restaurantes e indústrias.</p>
           </div>
         </div>
         <div class="stats__grid">
@@ -227,14 +230,14 @@
     <section class="section section--ice" id="obras">
       <div class="container">
         <div class="section__head">
-          <span class="eyebrow">Obras em andamento</span>
-          <h2>Projetos que estamos executando agora</h2>
-          <p>Acompanhe algumas das instalações em andamento. Do projeto à conclusão, nossa equipe cuida de tudo.</p>
+          <span class="eyebrow" data-t="obras_eyebrow">Obras em andamento</span>
+          <h2 data-t="obras_titulo">Projetos que estamos executando agora</h2>
+          <p data-t="obras_texto">Acompanhe algumas das instalações em andamento. Do projeto à conclusão, nossa equipe cuida de tudo.</p>
         </div>
         <div class="obras" id="obrasGrid"><p class="loading-note">Carregando obras…</p></div>
         <div class="obras__cta">
-          <p>Vai abrir ou reformar sua loja? Fazemos o projeto completo.</p>
-          <a href="#" class="btn btn--red js-wpp" data-msg="Olá! Gostaria de conversar sobre um projeto/obra com a TOP III."><svg class="ic"><use href="#i-wpp"/></svg> Quero um projeto para minha obra</a>
+          <p data-t="obras_cta_texto">Vai abrir ou reformar sua loja? Fazemos o projeto completo.</p>
+          <a href="#" class="btn btn--red js-wpp" data-msg="Olá! Gostaria de conversar sobre um projeto/obra com a TOP III."><svg class="ic"><use href="#i-wpp"/></svg> <span data-t="obras_cta_botao">Quero um projeto para minha obra</span></a>
         </div>
       </div>
     </section>
@@ -243,17 +246,17 @@
     <section class="section section--steel" id="orcamento">
       <div class="container split split--form">
         <div>
-          <span class="eyebrow eyebrow--light">Orçamentos</span>
-          <h2>Receba seu orçamento sem compromisso</h2>
-          <p>Preencha o formulário e um consultor retorna em até 1 hora útil com valores, prazos e condições especiais para o seu CNPJ.</p>
-          <ul class="checklist checklist--light">
+          <span class="eyebrow eyebrow--light" data-t="orc_eyebrow">Orçamentos</span>
+          <h2 data-t="orc_titulo">Receba seu orçamento sem compromisso</h2>
+          <p data-t="orc_texto">Preencha o formulário e um consultor retorna em até 1 hora útil com valores, prazos e condições especiais para o seu CNPJ.</p>
+          <ul class="checklist checklist--light" id="orcList">
             <li><svg class="ic"><use href="#i-check"/></svg> Atendimento personalizado</li>
             <li><svg class="ic"><use href="#i-check"/></svg> Condições especiais para revenda e redes</li>
             <li><svg class="ic"><use href="#i-check"/></svg> Retirada agendada na fábrica</li>
           </ul>
         </div>
         <form class="form" id="quoteForm" novalidate>
-          <h3>Solicitar orçamento</h3>
+          <h3 data-t="orc_form_titulo">Solicitar orçamento</h3>
           <label>Nome*<input name="nome" required autocomplete="name" placeholder="Seu nome"></label>
           <div class="form__row">
             <label>WhatsApp*<input name="telefone" required type="tel" autocomplete="tel" placeholder="(13) 90000-0000"></label>
@@ -273,7 +276,7 @@
           </label>
           <label>O que você precisa?<textarea name="mensagem" rows="3" placeholder="Ex.: 2 expositores verticais de 2 portas"></textarea></label>
           <p class="form__items" id="formItems" hidden></p>
-          <button class="btn btn--red btn--block btn--lg" type="submit"><svg class="ic"><use href="#i-wpp"/></svg> Enviar pelo WhatsApp</button>
+          <button class="btn btn--red btn--block btn--lg" type="submit"><svg class="ic"><use href="#i-wpp"/></svg> <span data-t="orc_form_botao">Enviar pelo WhatsApp</span></button>
           <p class="form__note" id="formNote" role="status"></p>
         </form>
       </div>
@@ -283,10 +286,10 @@
     <section class="section" id="faq">
       <div class="container container--narrow">
         <div class="section__head">
-          <span class="eyebrow">Dúvidas frequentes</span>
-          <h2>Perguntas frequentes</h2>
+          <span class="eyebrow" data-t="faq_eyebrow">Dúvidas frequentes</span>
+          <h2 data-t="faq_titulo">Perguntas frequentes</h2>
         </div>
-        <div class="faq">
+        <div class="faq" id="faqList">
           <details><summary>Vocês fazem entrega?</summary><p>Não. Os equipamentos são retirados direto na nossa fábrica (<span data-s="endereco" data-fallback="Rua Doutor Antônio Nogueira Ribeiro, 186 — Área Industrial, Itanhaém/SP">Rua Doutor Antônio Nogueira Ribeiro, 186 — Área Industrial, Itanhaém/SP</span>). Combine o dia e o horário com um consultor; nossa equipe separa o pedido e ajuda no carregamento. Se preferir, você pode contratar o frete de sua confiança para retirar.</p></details>
           <details><summary>Quais são as formas de pagamento?</summary><p>Pix, boleto à vista, cartão de crédito em até 12x e faturamento para CNPJ mediante análise de crédito.</p></details>
           <details><summary>Os equipamentos têm garantia?</summary><p>Todos os equipamentos novos têm garantia de fábrica de 12 meses. Os serviços de assistência técnica têm garantia de 90 dias.</p></details>
@@ -306,7 +309,7 @@
           <span class="logo__top">TOP III</span>
           <span class="logo__sub">Refrigeração <span class="logo__flakes"><svg><use href="#i-flake"/></svg><svg><use href="#i-flake"/></svg><svg><use href="#i-flake"/></svg></span></span>
         </a>
-        <p>Há <span data-s="anos">25</span> anos fornecendo refrigeração e equipamentos comerciais com qualidade, garantia e assistência técnica especializada.</p>
+        <p data-t="rodape_texto">Há 25 anos fornecendo refrigeração e equipamentos comerciais com qualidade, garantia e assistência técnica especializada.</p>
         <div class="social">
           <a href="#" aria-label="Instagram" data-social="instagram" hidden target="_blank" rel="noopener"><svg class="ic"><use href="#i-insta"/></svg></a>
           <a href="#" aria-label="Facebook" data-social="facebook" hidden target="_blank" rel="noopener"><svg class="ic"><use href="#i-fb"/></svg></a>
@@ -387,6 +390,7 @@
 
   <script src="assets/js/config.js"></script>
   <script src="assets/js/draw.js"></script>
+  <script src="assets/js/content.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>
