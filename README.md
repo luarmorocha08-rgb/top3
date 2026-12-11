@@ -28,7 +28,7 @@ O conteúdo do site (produtos com foto, seções, obras e configurações) é ed
 
 ### O que dá para editar no painel
 - **Início:** resumo do site, checklist "complete seu site", atalhos e produtos alterados recentemente.
-- **Produtos:** foto, nome, seção, etiqueta, descrição, especificações e visibilidade. Também duplicar, reordenar (setas) e filtrar (visíveis, ocultos, sem foto).
+- **Produtos:** foto principal, galeria de fotos extras (até 12), nome, seção, etiqueta, descrição, especificações e visibilidade. Também duplicar, reordenar (setas) e filtrar (visíveis, ocultos, sem foto).
 - **Seções:** criar, renomear, reordenar e escolher a ilustração.
 - **Obras:** com foto, cidade, situação, andamento, previsão e ordem.
 - **Textos:** todos os títulos, frases e botões do site. Também as 4 vantagens, os segmentos da faixa em movimento e os itens de assistência e orçamento. Marcadores `{anos}`, `{desde}`, `{endereco}`, `{telefone}`, `{email}` e `{horario}` são trocados automaticamente.
@@ -56,4 +56,5 @@ O site guarda uma cópia local do conteúdo no navegador do visitante para abrir
 - `assets/js/draw.js` — ilustrações das seções (usadas no site e no painel)
 - `assets/js/content.js` — textos e listas editáveis, com os valores originais
 - `neon/fotos/index.mjs` — função de envio de fotos (roda no Neon)
+- `assets/produtos/` — fotos dos produtos enviadas junto com o site (as fotos enviadas pelo painel ficam no armazenamento do Neon)
 - `vercel.json` — endereço limpo `/admin` e cabeçalhos

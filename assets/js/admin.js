@@ -31,7 +31,7 @@
   function $(s, c) { return (c || document).querySelector(s); }
   function $all(s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); }
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function safeUrl(u) { return typeof u === 'string' && /^https:\/\//i.test(u) ? u : ''; }
+  function safeUrl(u) { return typeof u === 'string' && (/^https:\/\//i.test(u) || /^\/assets\/[\w\-./]+$/.test(u)) ? u : ''; }
   function slugify(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40); }
   function uuid() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'f' + Date.now().toString(36) + Math.random().toString(36).slice(2); }
   function catName(id) { var c = state.cats.filter(function (x) { return x.id === id; })[0]; return c ? c.name : ''; }
@@ -457,7 +457,7 @@
     if (act === 'edit') openProduct(p);
     if (act === 'up' || act === 'down') move('products', state.products.filter(function (x) { return x.category_id === p.category_id; }), p, act === 'up' ? -1 : 1);
     if (act === 'dup') {
-      var copy = { name: (p.name + ' (cópia)').slice(0, 120), category_id: p.category_id, tag: p.tag, description: p.description, specs: p.specs, image_url: '', image_path: '', active: false, sort: (+p.sort || 0) + 1 };
+      var copy = { name: (p.name + ' (cópia)').slice(0, 120), category_id: p.category_id, tag: p.tag, description: p.description, specs: p.specs, image_url: '', image_path: '', gallery: [], active: false, sort: (+p.sort || 0) + 1 };
       sb.from('products').insert(copy).then(function (r) {
         if (r.error) throw r.error;
         toast('Cópia criada (oculta). Coloque a foto e mostre no site quando estiver pronta.');
@@ -502,11 +502,57 @@
       '<div class="span-2"><span class="field-label">Especificações (aparecem nos detalhes do produto; as 2 primeiras aparecem no cartão)</span><div class="specs-editor" id="specsEditor">' +
         specs.map(function (s) { return specRow(s[0], s[1]); }).join('') +
       '</div><button type="button" class="link" id="specAdd">+ Adicionar linha</button></div>' +
+      '<div class="span-2"><span class="field-label">Mais fotos (galeria nos detalhes do produto, até 12)</span><div class="gal-edit" id="galEdit"></div>' +
+        '<label class="btn btn--outline drop gal-edit__add"><svg><use href="#a-plus"/></svg> Adicionar fotos<input type="file" id="galInput" multiple accept="image/jpeg,image/png,image/webp,image/avif"></label>' +
+        '<small class="muted">Use as setas para mudar a ordem. A primeira foto (acima) é a principal do cartão.</small></div>' +
       '<label class="check span-2"><input type="checkbox" name="active"' + (p.active ? ' checked' : '') + '> Mostrar no site</label>'
     );
     bindPhoto('prodPhoto', editing);
+    editing.gallery = (Array.isArray(p.gallery) ? p.gallery : []).map(function (g) { return typeof g === 'string' ? { url: g, path: '' } : { url: g && g.url, path: (g && g.path) || '' }; }).filter(function (g) { return safeUrl(g.url); });
+    editing.removed = [];
+    renderGalEdit();
+    $('#galInput').addEventListener('change', function () {
+      var files = Array.prototype.slice.call(this.files || []);
+      var room = 12 - editing.gallery.length;
+      if (files.length > room) toast('A galeria aceita até 12 fotos. Algumas foram ignoradas.', true);
+      files.slice(0, Math.max(0, room)).forEach(function (f) { editing.gallery.push({ file: f, preview: URL.createObjectURL(f) }); });
+      this.value = '';
+      renderGalEdit();
+    });
+    $('#galEdit').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-g]'); if (!b) return;
+      var i = +b.getAttribute('data-i'), act = b.getAttribute('data-g'), g = editing.gallery;
+      if (act === 'rm') { var gone = g.splice(i, 1)[0]; if (gone && gone.path) editing.removed.push(gone.path); }
+      if (act === 'left' && i > 0) g.splice(i - 1, 0, g.splice(i, 1)[0]);
+      if (act === 'right' && i < g.length - 1) g.splice(i + 1, 0, g.splice(i, 1)[0]);
+      renderGalEdit();
+    });
     $('#specAdd').addEventListener('click', function () { $('#specsEditor').insertAdjacentHTML('beforeend', specRow('', '')); });
     $('#specsEditor').addEventListener('click', function (e) { var d = e.target.closest('[data-spec-del]'); if (d) d.parentNode.remove(); });
+  }
+
+  function renderGalEdit() {
+    var g = editing.gallery;
+    $('#galEdit').innerHTML = g.length ? g.map(function (x, i) {
+      var src = x.preview || x.url;
+      return '<div class="gal-edit__item' + (x.file ? ' is-new' : '') + '"><img src="' + esc(src) + '" alt="">' +
+        (x.file ? '<span class="gal-edit__new">nova</span>' : '') +
+        '<div class="gal-edit__bar"><button type="button" data-g="left" data-i="' + i + '" aria-label="Mover para a esquerda"' + (i ? '' : ' disabled') + '><svg><use href="#a-up"/></svg></button>' +
+        '<button type="button" data-g="right" data-i="' + i + '" aria-label="Mover para a direita"' + (i < g.length - 1 ? '' : ' disabled') + '><svg><use href="#a-down"/></svg></button>' +
+        '<button type="button" data-g="rm" data-i="' + i + '" aria-label="Remover foto"><svg><use href="#a-trash"/></svg></button></div></div>';
+    }).join('') : '<p class="muted small">Nenhuma foto extra ainda.</p>';
+  }
+
+  // Envia as fotos novas da galeria (uma por vez) e devolve a lista final [{url, path}]
+  function uploadGallery(list, onStep) {
+    var out = [], uploaded = [];
+    return list.reduce(function (chain, x, i) {
+      return chain.then(function () {
+        if (!x.file) { out.push({ url: x.url, path: x.path || '' }); return; }
+        if (onStep) onStep(i + 1, list.length);
+        return prepareImage(x.file).then(uploadFoto).then(function (up) { out.push({ url: up.url, path: up.path }); uploaded.push(up.path); });
+      });
+    }, Promise.resolve()).then(function () { return out; }).catch(function (err) { uploaded.forEach(removeFoto); throw err; });
   }
 
   function saveProduct(form, btn) {
@@ -520,13 +566,17 @@
       row.sort = same.length ? Math.max.apply(null, same.map(function (x) { return +x.sort || 0; })) + 10 : 10;
     }
     var oldPath = p.image_path || '';
-    busy(btn, true, holder.file ? 'Enviando foto…' : 'Salvando…');
+    var hasNewGal = (holder.gallery || []).some(function (x) { return x.file; });
+    busy(btn, true, holder.file || hasNewGal ? 'Enviando fotos…' : 'Salvando…');
     photoChange(holder).then(function (up) {
       if (up) { row.image_url = up.url; row.image_path = up.path; }
+      return uploadGallery(holder.gallery || [], function (n, t) { btn.innerHTML = '<span class="spinner"></span> Enviando foto ' + n + ' de ' + t + '…'; }).then(function (gal) { row.gallery = gal; return up; });
+    }).then(function (up) {
       var q = p.id ? sb.from('products').update(row).eq('id', p.id) : sb.from('products').insert(row);
       return q.then(function (r) {
         if (r.error) { if (up && up.path) removeFoto(up.path); throw r.error; }
         if (oldPath && up) removeFoto(oldPath);
+        (holder.removed || []).forEach(removeFoto);
       });
     }).then(function () {
       busy(btn, false); closeModal(); toast('Produto salvo! Já está no site.'); loadAll();
